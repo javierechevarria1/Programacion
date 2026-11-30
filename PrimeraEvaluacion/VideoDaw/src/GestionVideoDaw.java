@@ -231,6 +231,8 @@ public class GestionVideoDaw {
 
                     if (videoClub.devolverPelicula(p, c)) {
                         System.out.println("Pelicula devuelta correctamente.");
+                        System.out.println("Historial de peliculas alquiladas:");
+                        c.mostrarPeliculasAlquiladas();
                     } else {
                         System.out.println("No se ha podido devolver la pelicula.");
                     }
