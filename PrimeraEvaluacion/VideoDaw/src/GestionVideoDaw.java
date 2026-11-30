@@ -12,7 +12,7 @@ public class GestionVideoDaw {
         int opcion;
 
         do {
-            System.out.println("VIDEODAW");
+            System.out.println("\nVIDEODAW");
             System.out.println("1. Crear y registrar videoclub");
             System.out.println("2. Registrar pelicula");
             System.out.println("3. Crear y registrar cliente");
@@ -21,7 +21,7 @@ public class GestionVideoDaw {
             System.out.println("6. Dar de baja cliente");
             System.out.println("7. Dar de baja pelicula");
             System.out.println("8. Salir");
-            System.out.print("Introduce una opcion: ");
+            System.out.print("\nIntroduce una opcion: ");
 
             if (!sc.hasNextInt()) {
                 System.out.println("Debes introducir un numero.");
@@ -49,7 +49,7 @@ public class GestionVideoDaw {
                     }
 
                     System.out.print("Introduce el CIF: ");
-                    String cif = sc.nextLine().toUpperCase();
+                    String cif = sc.nextLine().trim().toUpperCase();
 
                     if (!cif.matches("[ABCDEFGHJNPQRSUVW][0-9]{7}[0-9A-J]")) {
                         System.out.println("CIF incorrecto.");
@@ -57,7 +57,12 @@ public class GestionVideoDaw {
                     }
 
                     System.out.print("Introduce la direccion: ");
-                    String direccion = sc.nextLine();
+                    String direccion = sc.nextLine().trim();
+
+                    if (direccion.isEmpty()) {
+                        System.out.println("La direccion no puede estar vacio.");
+                        break;
+                    }
 
                     videoClub = new VideoDaw(cif, direccion);
 
@@ -71,10 +76,20 @@ public class GestionVideoDaw {
                 case 2: {
 
                     System.out.print("Introduce el codigo: ");
-                    String cod = sc.nextLine();
+                    String cod = sc.nextLine().trim().toUpperCase();
+
+                    if (cod.isEmpty()) {
+                        System.out.println("El codigo no puede estar vacio.");
+                        break;
+                    }
 
                     System.out.print("Introduce el titulo: ");
-                    String titulo = sc.nextLine();
+                    String titulo = sc.nextLine().trim();
+
+                    if (titulo.isEmpty()) {
+                        System.out.println("El titulo no puede estar vacio.");
+                        break;
+                    }
 
                     Genero[] generos = Genero.values();
 
@@ -115,7 +130,7 @@ public class GestionVideoDaw {
                 case 3: {
 
                     System.out.print("Introduce el DNI: ");
-                    String dni = sc.nextLine().toUpperCase();
+                    String dni = sc.nextLine().trim().toUpperCase();
 
                     if (!Cliente.validarDni(dni)) {
                         System.out.println("DNI incorrecto.");
@@ -123,19 +138,34 @@ public class GestionVideoDaw {
                     }
 
                     System.out.print("Introduce el nombre: ");
-                    String nombre = sc.nextLine();
+                    String nombre = sc.nextLine().trim();
+
+                    if (nombre.isEmpty()) {
+                        System.out.println("El nombre no puede estar vacio.");
+                        break;
+                    }
 
                     System.out.print("Introduce el numero de socio: ");
-                    String numSocio = sc.nextLine();
+                    String numSocio = sc.nextLine().trim().toUpperCase();
+
+                    if (numSocio.isEmpty()) {
+                        System.out.println("El numero de socio no puede estar vacio.");
+                        break;
+                    }
 
                     System.out.print("Introduce la direccion: ");
-                    String direccion = sc.nextLine();
+                    String direccion = sc.nextLine().trim();
+
+                    if (direccion.isEmpty()) {
+                        System.out.println("La direccion no puede estar vacio.");
+                        break;
+                    }
 
                     System.out.print("Introduce la fecha de nacimiento (AAAA-MM-DD): ");
                     LocalDate fechaNacimiento;
 
                     try {
-                        fechaNacimiento = LocalDate.parse(sc.nextLine());
+                        fechaNacimiento = LocalDate.parse(sc.nextLine().trim());
                     } catch (Exception e) {
                         System.out.println("Fecha incorrecta.");
                         break;
@@ -164,7 +194,12 @@ public class GestionVideoDaw {
                     videoClub.mostrarPeliculasRegistradas();
 
                     System.out.print("Introduce el codigo de la pelicula: ");
-                    String cod = sc.nextLine();
+                    String cod = sc.nextLine().trim().toUpperCase();
+
+                    if (cod.isEmpty()) {
+                        System.out.println("El codigo no puede estar vacio.");
+                        break;
+                    }
 
                     Pelicula p = null;
 
@@ -179,7 +214,7 @@ public class GestionVideoDaw {
                     videoClub.mostrarClientesRegistrados();
 
                     System.out.print("Introduce el DNI del cliente: ");
-                    String dni = sc.nextLine().toUpperCase();
+                    String dni = sc.nextLine().trim().toUpperCase();
 
                     Cliente c = null;
 
@@ -204,7 +239,12 @@ public class GestionVideoDaw {
                 case 5: {
 
                     System.out.print("Introduce el codigo de la pelicula: ");
-                    String cod = sc.nextLine();
+                    String cod = sc.nextLine().trim().toUpperCase();
+
+                    if (cod.isEmpty()) {
+                        System.out.println("El codigo no puede estar vacio.");
+                        break;
+                    }
 
                     Pelicula p = null;
 
@@ -217,7 +257,7 @@ public class GestionVideoDaw {
                     }
 
                     System.out.print("Introduce el DNI del cliente: ");
-                    String dni = sc.nextLine().toUpperCase();
+                    String dni = sc.nextLine().trim().toUpperCase();
 
                     Cliente c = null;
 
@@ -246,7 +286,7 @@ public class GestionVideoDaw {
                     videoClub.mostrarClientesRegistrados();
 
                     System.out.print("Introduce el DNI del cliente: ");
-                    String dni = sc.nextLine().toUpperCase();
+                    String dni = sc.nextLine().trim().toUpperCase();
 
                     Cliente c = null;
 
@@ -273,7 +313,12 @@ public class GestionVideoDaw {
                     videoClub.mostrarPeliculasRegistradas();
 
                     System.out.print("Introduce el codigo de la pelicula: ");
-                    String cod = sc.nextLine();
+                    String cod = sc.nextLine().trim().toUpperCase();
+
+                    if (cod.isEmpty()) {
+                        System.out.println("El codigo no puede estar vacio.");
+                        break;
+                    }
 
                     Pelicula p = null;
 
