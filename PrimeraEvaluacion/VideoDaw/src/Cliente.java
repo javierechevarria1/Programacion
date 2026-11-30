@@ -8,6 +8,7 @@ public class Cliente {
     private LocalDate fechaNacimiento;
     private LocalDate fechaBaja;
     private Pelicula[] peliculasAlquiladas;
+    private Pelicula[] historialPeliculas;
 
 
 // Constructor
@@ -21,6 +22,7 @@ public Cliente(String dni, String nombre, String numSocio,
     this.fechaNacimiento = fechaNacimiento;
     this.fechaBaja = null;
     this.peliculasAlquiladas = new Pelicula[100];
+    this.historialPeliculas = new Pelicula[100];
 }
 
 // Getters
@@ -77,9 +79,9 @@ public void mostrarInfoCliente() {
 
 //Metodo mostrarPeliculasAlquiladas
 public void mostrarPeliculasAlquiladas() {
-    for (int i = 0; i < this.peliculasAlquiladas.length; i++) {
-        if (this.peliculasAlquiladas[i] != null) {
-            this.peliculasAlquiladas[i].mostrarInfoPelicula();
+    for (int i = 0; i < this.historialPeliculas.length; i++) {
+        if (this.historialPeliculas[i] != null) {
+            System.out.println(this.historialPeliculas[i].getTitulo());
         }
     }
 }
@@ -108,9 +110,30 @@ public boolean registrarPeliculaAlquilada(Pelicula p) {
     for (int i = 0; i < this.peliculasAlquiladas.length; i++) {
         if (this.peliculasAlquiladas[i] == null) {
             this.peliculasAlquiladas[i] = p;
+            registrarHistorial(p);
             return true;
         }
     }
     return false;
 }
+    // Metodo registrarHistorial
+    public void registrarHistorial(Pelicula p) {
+        for (int i = this.historialPeliculas.length - 1; i > 0; i--) {
+            this.historialPeliculas[i] = this.historialPeliculas[i - 1];
+        }
+
+        this.historialPeliculas[0] = p;
+    }
+
+    // Metodo eliminarPeliculaAlquilada
+    public boolean eliminarPeliculaAlquilada(Pelicula p) {
+        for (int i = 0; i < this.peliculasAlquiladas.length; i++) {
+            if (this.peliculasAlquiladas[i] == p) {
+                this.peliculasAlquiladas[i] = null;
+                return true;
+            }
+        }
+        return false;
+    }
+
 }

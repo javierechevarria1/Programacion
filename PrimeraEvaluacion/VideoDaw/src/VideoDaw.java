@@ -148,15 +148,7 @@ public boolean devolverPelicula(Pelicula p, Cliente c) {
         return false;
     }
 
-    boolean encontrada = false;
-
-    for (int i = 0; i < c.getPeliculasAlquiladas().length; i++) {
-        if (c.getPeliculasAlquiladas()[i] == p) {
-            encontrada = true;
-        }
-    }
-
-    if (!encontrada) {
+    if (!c.eliminarPeliculaAlquilada(p)) {
         return false;
     }
 
@@ -179,6 +171,13 @@ public boolean darBajaCliente(Cliente c) {
 
     if (c == null || c.getFechaBaja() != null) {
         return false;
+    }
+
+    for (int i = 0; i < c.getPeliculasAlquiladas().length; i++) {
+        if (c.getPeliculasAlquiladas()[i] != null) {
+            System.out.println("El cliente tiene peliculas alquiladas.");
+            return false;
+        }
     }
 
     c.setFechaBaja(LocalDate.now());
