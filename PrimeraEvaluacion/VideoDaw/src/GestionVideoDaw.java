@@ -48,7 +48,7 @@ public class GestionVideoDaw {
                         break;
                     }
 
-                    System.out.print("Introduce el CIF: ");
+                    System.out.print("Introduce el CIF(A12345678): ");
                     String cif = sc.nextLine().trim().toUpperCase();
 
                     if (!cif.matches("[ABCDEFGHJNPQRSUVW][0-9]{7}[0-9A-J]")) {
@@ -345,7 +345,7 @@ public class GestionVideoDaw {
 
                 // Salir
                 case 8:
-                    System.out.println("Saliendo del programa...");
+                    System.out.println("Saliendo del programa, Adios.");
                     break;
 
                 default:
