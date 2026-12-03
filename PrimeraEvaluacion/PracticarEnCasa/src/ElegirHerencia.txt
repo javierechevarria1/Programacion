@@ -1,0 +1,65 @@
+CÓMO SABER QUÉ HERENCIA UTILIZAR EN EL EXAMEN
+
+1. Herencia normal
+
+Si el enunciado dice que existen personajes que pueden ser guerreros o
+magos, todos tienen nombre y nivel, pero los guerreros tienen un arma y
+los magos un hechizo:
+
+    Personaje
+    ├── Guerrero
+    └── Mago
+
+Código:
+
+    public class Guerrero extends Personaje
+    public class Mago extends Personaje
+
+Utilizar los proyectos originales de Vengadores, Zelda o
+PlantillaExamen.
+
+2. Herencia de varios niveles
+
+Si el enunciado dice que existen personajes que pueden ser guerreros o
+magos y, además, dentro de los guerreros existen caballeros con
+armadura:
+
+    Personaje
+    ├── Guerrero
+    │   └── Caballero
+    └── Mago
+
+Código:
+
+    public class Guerrero extends Personaje
+    public class Mago extends Personaje
+    public class Caballero extends Guerrero
+
+Utilizar los proyectos nuevos de herencia de varios niveles
+(HerenciaNiveles).
+
+3. Cómo decidir el día del examen
+
+-   Una clase padre y dos clases hijas directas: herencia normal.
+-   Una clase padre y tres clases hijas directas: herencia normal.
+-   Una clase hija que hereda de otra clase hija: herencia de varios
+    niveles.
+-   Una clase que no se puede instanciar: abstract.
+-   Una clase que debe implementar una interfaz: implements.
+
+IMPORTANTE: No fijarse en el número de clases, sino en la relación que
+existe entre ellas. Un caballero es un guerrero y un guerrero es un
+personaje.
+
+4. Ejercicio de repaso
+
+Todos los Pokémon tienen nombre, código y nivel. Existen Pokémon de
+fuego y de agua. Dentro de los Pokémon de fuego existen Pokémon
+legendarios que tienen un poder especial.
+
+¿Qué estructura utilizarías?
+
+A. Herencia normal. B. Herencia de varios niveles. C. Sin herencia.
+
+Solución: B. Herencia de varios niveles, porque el Pokémon legendario
+hereda del Pokémon de fuego, que a su vez hereda de Pokémon.
