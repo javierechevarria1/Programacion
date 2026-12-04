@@ -36,6 +36,6 @@ public class Inventario {
         return info.toString();
     }
 
-    
+
 
 }
