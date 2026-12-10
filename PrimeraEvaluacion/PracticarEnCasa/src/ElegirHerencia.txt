@@ -6,14 +6,14 @@ Si el enunciado dice que existen personajes que pueden ser guerreros o
 magos, todos tienen nombre y nivel, pero los guerreros tienen un arma y
 los magos un hechizo:
 
-    Personaje
-    ├── Guerrero
-    └── Mago
+    DawZelda.DawZelda_HerenciaNiveles.Personaje
+    ├── DawZelda.DawZelda_HerenciaNiveles.Guerrero
+    └── DawZelda.DawZelda_HerenciaNiveles.Mago
 
 Código:
 
-    public class Guerrero extends Personaje
-    public class Mago extends Personaje
+    public class DawZelda.DawZelda_HerenciaNiveles.Guerrero extends DawZelda.DawZelda_HerenciaNiveles.Personaje
+    public class DawZelda.DawZelda_HerenciaNiveles.Mago extends DawZelda.DawZelda_HerenciaNiveles.Personaje
 
 Utilizar los proyectos originales de Vengadores, Zelda o
 PlantillaExamen.
@@ -24,16 +24,16 @@ Si el enunciado dice que existen personajes que pueden ser guerreros o
 magos y, además, dentro de los guerreros existen caballeros con
 armadura:
 
-    Personaje
-    ├── Guerrero
-    │   └── Caballero
-    └── Mago
+    DawZelda.DawZelda_HerenciaNiveles.Personaje
+    ├── DawZelda.DawZelda_HerenciaNiveles.Guerrero
+    │   └── DawZelda_HerenciaNiveles.Caballero
+    └── DawZelda.DawZelda_HerenciaNiveles.Mago
 
 Código:
 
-    public class Guerrero extends Personaje
-    public class Mago extends Personaje
-    public class Caballero extends Guerrero
+    public class DawZelda.DawZelda_HerenciaNiveles.Guerrero extends DawZelda.DawZelda_HerenciaNiveles.Personaje
+    public class DawZelda.DawZelda_HerenciaNiveles.Mago extends DawZelda.DawZelda_HerenciaNiveles.Personaje
+    public class DawZelda_HerenciaNiveles.Caballero extends DawZelda.DawZelda_HerenciaNiveles.Guerrero
 
 Utilizar los proyectos nuevos de herencia de varios niveles
 (HerenciaNiveles).
