@@ -6,34 +6,33 @@ public class Dawbank {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
 
-        String iban = "";
-        String titular = "";
-        boolean datosValidos = false;
+        String iban;
+        String titular;
+        boolean datosValidos;
 
         System.out.println("BIENVENIDO A DAWBANK");
 
-        // Pedir datos hasta que sean válidos para crear la cuenta
+        // Pedir los datos hasta que el IBAN y el titular sean válidos
         do {
-            System.out.println("Introduce el IBAN (2 letras y 22 numeros):");
+            System.out.println("Introduce el IBAN (2 letras y 22 números):");
             iban = scan.nextLine();
 
             System.out.println("Introduce el nombre del titular:");
             titular = scan.nextLine();
 
-            if (CuentaBancaria.validarIban(iban) && titular != null && !titular.isEmpty()) {
-                datosValidos = true;
-            } else {
-                System.out.println("Error: IBAN incorrecto o titular vacio. Intentalo de nuevo.");
+            datosValidos = CuentaBancaria.validarIban(iban)
+                    && validarTitular(titular);
+
+            if (!datosValidos) {
+                System.out.println("Error: IBAN incorrecto o titular vacío.");
             }
         } while (!datosValidos);
 
-        // Creamos el objeto CuentaBancaria una vez validados los datos
         CuentaBancaria cuenta = new CuentaBancaria(iban, titular);
-        System.out.println("Cuenta bancaria creada con exito.");
+        System.out.println("Cuenta bancaria creada con éxito.");
 
-        int menu = 0;
-
-        // Menú principal
+        // Repetir el menú hasta que el usuario elija salir
+        int opcion;
         do {
             System.out.println("1. Datos de la cuenta");
             System.out.println("2. IBAN");
@@ -43,67 +42,76 @@ public class Dawbank {
             System.out.println("6. Retirada");
             System.out.println("7. Movimientos");
             System.out.println("8. Salir");
-            System.out.println("Elige una opcion:");
+            System.out.println("Elige una opción:");
 
-            menu = scan.nextInt();
-            scan.nextLine();
+            opcion = scan.nextInt();
 
-            switch (menu) {
+            switch (opcion) {
                 case 1:
-                    System.out.println(cuenta.infoCuentaBancaria());
+                    System.out.print(cuenta.infoCuentaBancaria());
                     break;
-
                 case 2:
                     System.out.println("IBAN: " + cuenta.getIban());
                     break;
-
                 case 3:
                     System.out.println("Titular: " + cuenta.getTitular());
                     break;
-
                 case 4:
-                    System.out.println("Saldo disponible: " + cuenta.getSaldo() + " €");
+                    System.out.println("Saldo: " + cuenta.getSaldo() + " €");
                     break;
-
                 case 5:
-                    System.out.println("Introduce la cantidad a ingresar:");
-                    double ingreso = scan.nextDouble();
-                    scan.nextLine();
-                    if (cuenta.ingresar(ingreso)) {
-                        System.out.println("Ingreso realizado correctamente.");
+                    // Pedir el importe solo si hay sitio en el historial
+                    if (cuenta.historialLleno()) {
+                        System.out.println("Error: el historial ya tiene 100 movimientos.");
                     } else {
-                        System.out.println("Error: La cantidad a ingresar debe ser mayor que 0.");
+                        System.out.println("Introduce la cantidad a ingresar:");
+                        double ingreso = scan.nextDouble();
+
+                        if (cuenta.ingresar(ingreso)) {
+                            System.out.println("Ingreso realizado correctamente.");
+                        } else {
+                            System.out.println("Error: el ingreso debe ser mayor que 0.");
+                        }
                     }
                     break;
-
                 case 6:
-                    System.out.println("Introduce la cantidad a retirar:");
-                    double retirada = scan.nextDouble();
-                    scan.nextLine();
-                    if (cuenta.retirar(retirada)) {
-                        System.out.println("Retirada realizada correctamente.");
+                    // La cuenta comprueba si la retirada supera el límite de saldo
+                    if (cuenta.historialLleno()) {
+                        System.out.println("Error: el historial ya tiene 100 movimientos.");
                     } else {
-                        System.out.println("Error: Cantidad invalida o saldo inferior a -50 €.");
+                        System.out.println("Introduce la cantidad a retirar:");
+                        double retirada = scan.nextDouble();
+
+                        if (cuenta.retirar(retirada)) {
+                            System.out.println("Retirada realizada correctamente.");
+                        } else {
+                            System.out.println("Error: cantidad inválida o saldo inferior a -50 €.");
+                        }
                     }
                     break;
-
                 case 7:
                     System.out.println("HISTORIAL DE MOVIMIENTOS");
-                    System.out.println(cuenta.infoMovimientosCuenta());
+                    System.out.print(cuenta.infoMovimientosCuenta());
                     break;
-
                 case 8:
-                    System.out.println("Adios");
+                    System.out.println("Adiós.");
                     break;
-
                 default:
-                    System.out.println("Opcion no valida.");
+                    System.out.println("Opción no válida.");
                     break;
             }
-
-        } while (menu != 8);
+        } while (opcion != 8);
 
         scan.close();
     }
-}
 
+    // Comprobar que el titular contiene algo más que espacios o tabulaciones
+    private static boolean validarTitular(String titular) {
+        for (int i = 0; i < titular.length(); i++) {
+            if (titular.charAt(i) != ' ' && titular.charAt(i) != '\t') {
+                return true;
+            }
+        }
+        return false;
+    }
+}

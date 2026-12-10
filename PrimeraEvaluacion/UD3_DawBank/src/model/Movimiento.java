@@ -1,31 +1,43 @@
 package model;
+
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
 public class Movimiento {
-    // Contador estático para dar un número único a cada movimiento
+
+    // Contador compartido para dar un ID distinto a cada movimiento
     private static int contadorTotal = 1;
 
-    // Atributos de cada movimiento
     private final int id;
-    private String fecha;
-    private String tipo;
-    private double cantidad;
+    private final String fecha;
+    private final String tipo;
+    private final double cantidad;
 
-    // Constructor
     public Movimiento(String tipo, double cantidad) {
         this.id = contadorTotal;
         contadorTotal++;
 
+        // Obtener el día, el mes y el año de la fecha actual
         LocalDate hoy = LocalDate.now();
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        this.fecha = hoy.format(formato);
+        int dia = hoy.getDayOfMonth();
+        int mes = hoy.getMonthValue();
+        int año = hoy.getYear();
 
+        String textoDia = "" + dia;
+        String textoMes = "" + mes;
+
+        // Añadir un cero delante si el día o el mes tiene una sola cifra
+        if (dia < 10) {
+            textoDia = "0" + textoDia;
+        }
+        if (mes < 10) {
+            textoMes = "0" + textoMes;
+        }
+
+        this.fecha = textoDia + "/" + textoMes + "/" + año;
         this.tipo = tipo;
         this.cantidad = cantidad;
     }
 
-    // Consultar los datos
     public int getId() {
         return this.id;
     }
@@ -42,14 +54,11 @@ public class Movimiento {
         return this.cantidad;
     }
 
-    // Metodo mostrarInfoMovimiento() para mostrar toda la información de ese movimiento
+    // Preparar el texto que se muestra en el historial
     public String mostrarInfoMovimiento() {
-        String infoMovimiento = "";
-        infoMovimiento += "ID: " + this.id + "\n";
-        infoMovimiento += "Fecha: " + this.fecha + "\n";
-        infoMovimiento += "Tipo: " + this.tipo + "\n";
-        infoMovimiento += "Cantidad: " + this.cantidad + " €\n";
-
-        return infoMovimiento;
+        return "ID: " + this.id + "\n"
+                + "Fecha: " + this.fecha + "\n"
+                + "Tipo: " + this.tipo + "\n"
+                + "Cantidad: " + this.cantidad + " €\n";
     }
 }
