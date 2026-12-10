@@ -1,42 +1,46 @@
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
-// Clase pelicula
 public class Pelicula {
-    private String cod;
-    private String titulo;
-    private Genero genero;
-    private LocalDate fechaRegistro;
+
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy");
+    private static final DateTimeFormatter FORMATO_ALQUILER =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+    private static int contador = 0;
+
+    private final String titulo;
+    private final String codigo;
+    private final Genero genero;
+    private final LocalDate fechaRegistro;
     private LocalDate fechaBaja;
     private LocalDateTime fechaAlquiler;
-    private boolean isAlquilada;
+    private boolean alquilada;
 
-    // Constructor
-    public Pelicula(String cod, String titulo, Genero genero) {
-        this.cod = cod;
+    public Pelicula(String titulo, Genero genero, LocalDate fechaRegistro) {
         this.titulo = titulo;
         this.genero = genero;
-        this.fechaRegistro = LocalDate.now();
+        this.fechaRegistro = fechaRegistro;
         this.fechaBaja = null;
         this.fechaAlquiler = null;
-        this.isAlquilada = false;
-    }
+        this.alquilada = false;
 
-    // Getters
-    public String getCod() {
-        return this.cod;
+        // Generar un código distinto para cada película
+        contador++;
+        this.codigo = String.format("P-%04d", contador);
     }
 
     public String getTitulo() {
         return this.titulo;
     }
 
-    public Genero getGenero() {
-        return this.genero;
+    public String getCodigo() {
+        return this.codigo;
     }
 
-    public LocalDate getFechaRegistro() {
-        return this.fechaRegistro;
+    public Genero getGenero() {
+        return this.genero;
     }
 
     public LocalDate getFechaBaja() {
@@ -48,16 +52,7 @@ public class Pelicula {
     }
 
     public boolean isAlquilada() {
-        return this.isAlquilada;
-    }
-
-    // Setters
-    public void setTitulo(String titulo) {
-        this.titulo = titulo;
-    }
-
-    public void setGenero(Genero genero) {
-        this.genero = genero;
+        return this.alquilada;
     }
 
     public void setFechaBaja(LocalDate fechaBaja) {
@@ -69,17 +64,37 @@ public class Pelicula {
     }
 
     public void setAlquilada(boolean alquilada) {
-        this.isAlquilada = alquilada;
+        this.alquilada = alquilada;
     }
 
-    // Metodo mostrarInfoPelicula
-    public void mostrarInfoPelicula() {
-        System.out.println("Codigo: " + this.cod);
-        System.out.println("Titulo: " + this.titulo);
-        System.out.println("Genero: " + this.genero);
-        System.out.println("Fecha de registro: " + this.fechaRegistro);
-        System.out.println("Fecha de baja: " + this.fechaBaja);
-        System.out.println("Fecha de alquiler: " + this.fechaAlquiler);
-        System.out.println("Alquilada: " + this.isAlquilada);
+    public String mostrarInfoPelicula() {
+        return this.toString();
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder texto = new StringBuilder();
+        texto.append("Título: ").append(this.titulo).append("\n");
+        texto.append("Código: ").append(this.codigo).append("\n");
+        texto.append("Género: ").append(this.genero).append("\n");
+        texto.append("Fecha de registro: ")
+                .append(this.fechaRegistro.format(FORMATO_FECHA)).append("\n");
+        texto.append("Alquilada: ").append(this.alquilada).append("\n");
+
+        texto.append("Fecha de alquiler: ");
+        if (this.fechaAlquiler == null) {
+            texto.append("Sin fecha\n");
+        } else {
+            texto.append(this.fechaAlquiler.format(FORMATO_ALQUILER)).append("\n");
+        }
+
+        texto.append("Fecha de baja: ");
+        if (this.fechaBaja == null) {
+            texto.append("Sin fecha\n");
+        } else {
+            texto.append(this.fechaBaja.format(FORMATO_FECHA)).append("\n");
+        }
+
+        return texto.toString();
     }
 }

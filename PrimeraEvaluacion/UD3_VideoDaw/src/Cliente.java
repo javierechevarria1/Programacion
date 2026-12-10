@@ -1,36 +1,47 @@
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public class Cliente {
-    private String dni;
-    private String nombre;
-    private String numSocio;
-    private String direccion;
-    private LocalDate fechaNacimiento;
+
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy");
+    private static int contadorSocios = 0;
+
+    private final String nombre;
+    private final String dni;
+    private final String numSocio;
+    private final String direccion;
+    private final LocalDate fechaNacimiento;
     private LocalDate fechaBaja;
+
+    // Un array para las películas pendientes y otro para el historial
     private Pelicula[] peliculasAlquiladas;
-    private Pelicula[] historialPeliculas;
+    private Pelicula[] historial;
+    private int numPeliculas;
+    private int numAlquileres;
 
-    // Constructor
-    public Cliente(String dni, String nombre, String numSocio,
-                   String direccion, LocalDate fechaNacimiento) {
-
-        this.dni = dni;
+    public Cliente(String nombre, String dni, String direccion, LocalDate fechaNacimiento) {
         this.nombre = nombre;
-        this.numSocio = numSocio;
+        this.dni = dni.toUpperCase();
         this.direccion = direccion;
         this.fechaNacimiento = fechaNacimiento;
         this.fechaBaja = null;
-        this.peliculasAlquiladas = new Pelicula[100];
-        this.historialPeliculas = new Pelicula[100];
-    }
 
-    // Getters
-    public String getDni() {
-        return this.dni;
+        contadorSocios++;
+        this.numSocio = String.format("S-%04d", contadorSocios);
+
+        this.peliculasAlquiladas = new Pelicula[10];
+        this.historial = new Pelicula[10];
+        this.numPeliculas = 0;
+        this.numAlquileres = 0;
     }
 
     public String getNombre() {
         return this.nombre;
+    }
+
+    public String getDni() {
+        return this.dni;
     }
 
     public String getNumSocio() {
@@ -49,102 +60,131 @@ public class Cliente {
         return this.fechaBaja;
     }
 
-    public Pelicula[] getPeliculasAlquiladas() {
-        return this.peliculasAlquiladas;
-    }
-
-    // Setters
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public void setDireccion(String direccion) {
-        this.direccion = direccion;
-    }
-
     public void setFechaBaja(LocalDate fechaBaja) {
         this.fechaBaja = fechaBaja;
     }
 
-    // Metodo mostrarInfoCliente
-    public void mostrarInfoCliente() {
-        System.out.println("DNI: " + this.dni);
-        System.out.println("Nombre: " + this.nombre);
-        System.out.println("Numero de socio: " + this.numSocio);
-        System.out.println("Direccion: " + this.direccion);
-        System.out.println("Fecha de nacimiento: " + this.fechaNacimiento);
-        System.out.println("Fecha de baja: " + this.fechaBaja);
+    public String mostrarInfoCliente() {
+        return this.toString();
     }
 
-    // Metodo mostrarPeliculasAlquiladas
-    public void mostrarPeliculasAlquiladas() {
-        for (int i = 0; i < this.historialPeliculas.length; i++) {
-            if (this.historialPeliculas[i] != null) {
-                System.out.println(this.historialPeliculas[i].getTitulo());
+    @Override
+    public String toString() {
+        StringBuilder texto = new StringBuilder();
+        texto.append("Nombre: ").append(this.nombre).append("\n");
+        texto.append("DNI: ").append(this.dni).append("\n");
+        texto.append("Número de socio: ").append(this.numSocio).append("\n");
+        texto.append("Dirección: ").append(this.direccion).append("\n");
+        texto.append("Fecha de nacimiento: ")
+                .append(this.fechaNacimiento.format(FORMATO_FECHA)).append("\n");
+
+        texto.append("Fecha de baja: ");
+        if (this.fechaBaja == null) {
+            texto.append("Sin fecha\n");
+        } else {
+            texto.append(this.fechaBaja.format(FORMATO_FECHA)).append("\n");
+        }
+
+        return texto.toString();
+    }
+
+    // Mostrar el historial empezando por el último alquiler
+    public String mostrarPeliculasAlquiladas() {
+        if (this.numAlquileres == 0) {
+            return "No hay películas en el historial.\n";
+        }
+
+        StringBuilder texto = new StringBuilder();
+        for (int i = this.numAlquileres - 1; i >= 0; i--) {
+            texto.append(this.historial[i].getTitulo()).append("\n");
+        }
+        return texto.toString();
+    }
+
+    public void alquilarPelicula(Pelicula pelicula) {
+        if (this.numPeliculas == this.peliculasAlquiladas.length) {
+            this.peliculasAlquiladas = aumentarPeliculas(this.peliculasAlquiladas);
+        }
+        if (this.numAlquileres == this.historial.length) {
+            this.historial = aumentarPeliculas(this.historial);
+        }
+
+        this.peliculasAlquiladas[this.numPeliculas] = pelicula;
+        this.numPeliculas++;
+
+        this.historial[this.numAlquileres] = pelicula;
+        this.numAlquileres++;
+    }
+
+    public boolean devolverPelicula(Pelicula pelicula) {
+        for (int i = 0; i < this.numPeliculas; i++) {
+            if (this.peliculasAlquiladas[i] == pelicula) {
+                // Mover las películas siguientes para tapar el hueco
+                for (int j = i; j < this.numPeliculas - 1; j++) {
+                    this.peliculasAlquiladas[j] = this.peliculasAlquiladas[j + 1];
+                }
+                this.numPeliculas--;
+                this.peliculasAlquiladas[this.numPeliculas] = null;
+                return true;
             }
         }
+        return false;
     }
 
-    // Metodo validarDni
+    public boolean tienePeliculasAlquiladas() {
+        return this.numPeliculas > 0;
+    }
+
+    private Pelicula[] aumentarPeliculas(Pelicula[] peliculas) {
+        Pelicula[] auxiliar = new Pelicula[peliculas.length * 2];
+        for (int i = 0; i < peliculas.length; i++) {
+            auxiliar[i] = peliculas[i];
+        }
+        return auxiliar;
+    }
+
+    // Comprobar los ocho dígitos y calcular la letra del DNI
     public static boolean validarDni(String dni) {
-        if (dni == null || !dni.matches("[0-9]{8}[A-Z]")) {
+        if (dni == null || dni.length() != 9) {
             return false;
+        }
+
+        dni = dni.toUpperCase();
+        int numero = 0;
+
+        for (int i = 0; i < 8; i++) {
+            char digito = dni.charAt(i);
+            if (digito < '0' || digito > '9') {
+                return false;
+            }
+            numero = numero * 10 + (digito - '0');
         }
 
         String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
-        int numero = Integer.parseInt(dni.substring(0, 8));
-        char letra = letras.charAt(numero % 23);
-
-        return dni.charAt(8) == letra;
+        return dni.charAt(8) == letras.charAt(numero % 23);
     }
 
-    // Metodo esMayorDeEdad
     public static boolean esMayorDeEdad(LocalDate fechaNacimiento) {
-        return fechaNacimiento != null &&
-                !fechaNacimiento.plusYears(18).isAfter(LocalDate.now());
-    }
-
-    // Metodo registrarPeliculaAlquilada
-    public boolean registrarPeliculaAlquilada(Pelicula p) {
-
-        if (p == null) {
+        if (fechaNacimiento == null) {
             return false;
         }
 
-        for (int i = 0; i < this.peliculasAlquiladas.length; i++) {
-            if (this.peliculasAlquiladas[i] == null) {
-                this.peliculasAlquiladas[i] = p;
-                registrarHistorial(p);
-                return true;
-            }
+        LocalDate hoy = LocalDate.now();
+        int diferencia = hoy.getYear() - fechaNacimiento.getYear();
+
+        if (diferencia > 18) {
+            return true;
         }
 
-        return false;
-    }
-
-    // Metodo registrarHistorial
-    public void registrarHistorial(Pelicula p) {
-        for (int i = this.historialPeliculas.length - 1; i > 0; i--) {
-            this.historialPeliculas[i] = this.historialPeliculas[i - 1];
-        }
-
-        this.historialPeliculas[0] = p;
-    }
-
-    // Metodo eliminarPeliculaAlquilada
-    public boolean eliminarPeliculaAlquilada(Pelicula p) {
-
-        if (p == null) {
+        if (diferencia < 18) {
             return false;
         }
 
-        for (int i = 0; i < this.peliculasAlquiladas.length; i++) {
-            if (this.peliculasAlquiladas[i] == p) {
-                this.peliculasAlquiladas[i] = null;
-                return true;
-            }
+        // Con 18 años de diferencia, comprobar si ya cumplió años
+        if (hoy.getMonthValue() != fechaNacimiento.getMonthValue()) {
+            return hoy.getMonthValue() > fechaNacimiento.getMonthValue();
         }
 
-        return false;
+        return hoy.getDayOfMonth() >= fechaNacimiento.getDayOfMonth();
     }
 }

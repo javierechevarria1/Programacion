@@ -1,9 +1,11 @@
 public enum Genero {
     ACCION,
-    COMEDIA,
+    AVENTURA,
+    FANTASIA,
+    SCIFI,
     TERROR,
     DRAMA,
-    CIENCIA_FICCION,
-    AVENTURA,
-    ANIMACION
+    COMEDIA,
+    THRILLER,
+    DOCUMENTAL
 }

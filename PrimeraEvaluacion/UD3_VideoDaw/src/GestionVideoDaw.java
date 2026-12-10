@@ -1,360 +1,239 @@
-import java.util.Scanner;
 import java.time.LocalDate;
+import java.util.Scanner;
 
 public class GestionVideoDaw {
 
     public static void main(String[] args) {
-
         Scanner sc = new Scanner(System.in);
-
-        VideoDaw videoClub = null;
-
+        VideoDaw[] videoclubes = new VideoDaw[10];
+        int numVideoclubes = 0;
         int opcion;
 
+        // Repetir el menú hasta elegir Salir
         do {
             System.out.println("\nVIDEODAW");
             System.out.println("1. Crear y registrar videoclub");
-            System.out.println("2. Registrar pelicula");
+            System.out.println("2. Registrar película");
             System.out.println("3. Crear y registrar cliente");
-            System.out.println("4. Alquilar pelicula");
-            System.out.println("5. Devolver pelicula");
+            System.out.println("4. Alquilar película");
+            System.out.println("5. Devolver película");
             System.out.println("6. Dar de baja cliente");
-            System.out.println("7. Dar de baja pelicula");
+            System.out.println("7. Dar de baja película");
             System.out.println("8. Salir");
-            System.out.print("\nIntroduce una opcion: ");
-
-            if (!sc.hasNextInt()) {
-                System.out.println("Debes introducir un numero.");
-                sc.nextLine();
-                opcion = 0;
-                continue;
-            }
-
+            System.out.print("Introduce una opción: ");
             opcion = sc.nextInt();
-            sc.nextLine();
+            sc.nextLine(); // Limpiar el salto de línea
 
-            if (opcion >= 2 && opcion <= 7 && videoClub == null) {
-                System.out.println("Primero debes crear un videoclub.");
-                continue;
+            VideoDaw videoclub = null;
+
+            // Elegir el videoclub para las opciones 2 a 7
+            if (opcion >= 2 && opcion <= 7) {
+                if (numVideoclubes == 0) {
+                    System.out.println("Primero debes registrar un videoclub.");
+                } else {
+                    System.out.print("CIF del videoclub: ");
+                    String cifBusqueda = sc.nextLine();
+                    videoclub = buscarVideoclub(videoclubes, numVideoclubes, cifBusqueda);
+
+                    if (videoclub == null) {
+                        System.out.println("Videoclub no encontrado.");
+                    }
+                }
             }
 
-            switch (opcion) {
+            if (opcion < 2 || opcion > 7 || videoclub != null) {
+                switch (opcion) {
+                    case 1:
+                        System.out.print("CIF: ");
+                        String cif = sc.nextLine().toUpperCase();
+                        System.out.print("Dirección: ");
+                        String direccionClub = sc.nextLine();
 
-                // Crear y registrar videoclub
-                case 1: {
-
-                    if (videoClub != null) {
-                        System.out.println("Ya existe un videoclub registrado.");
+                        if (!VideoDaw.validarCif(cif) || !VideoDaw.tieneTexto(direccionClub)) {
+                            System.out.println("CIF o dirección incorrectos.");
+                        } else if (buscarVideoclub(videoclubes, numVideoclubes, cif) != null) {
+                            System.out.println("Ya hay un videoclub con ese CIF.");
+                        } else if (numVideoclubes == videoclubes.length) {
+                            System.out.println("No hay sitio para más videoclubes.");
+                        } else {
+                            VideoDaw nuevo = new VideoDaw(cif, direccionClub, LocalDate.now());
+                            videoclubes[numVideoclubes] = nuevo;
+                            numVideoclubes++;
+                            System.out.println("Videoclub registrado.");
+                            System.out.print(nuevo.mostrarInfoVideoClub());
+                        }
                         break;
-                    }
 
-                    System.out.print("Introduce el CIF(A12345678): ");
-                    String cif = sc.nextLine().trim().toUpperCase();
+                    case 2:
+                        // El código se genera al crear la película
+                        System.out.print("Título: ");
+                        String titulo = sc.nextLine();
 
-                    if (!cif.matches("[ABCDEFGHJNPQRSUVW][0-9]{7}[0-9A-J]")) {
-                        System.out.println("CIF incorrecto.");
-                        break;
-                    }
+                        Genero[] generos = Genero.values();
+                        for (int i = 0; i < generos.length; i++) {
+                            System.out.println((i + 1) + ". " + generos[i]);
+                        }
 
-                    System.out.print("Introduce la direccion: ");
-                    String direccion = sc.nextLine().trim();
-
-                    if (direccion.isEmpty()) {
-                        System.out.println("La direccion no puede estar vacio.");
-                        break;
-                    }
-
-                    videoClub = new VideoDaw(cif, direccion);
-
-                    System.out.println("Videoclub registrado correctamente.");
-                    videoClub.mostrarInfoVideoClub();
-
-                    break;
-                }
-
-                // Registrar pelicula
-                case 2: {
-
-                    System.out.print("Introduce el codigo: ");
-                    String cod = sc.nextLine().trim().toUpperCase();
-
-                    if (cod.isEmpty()) {
-                        System.out.println("El codigo no puede estar vacio.");
-                        break;
-                    }
-
-                    System.out.print("Introduce el titulo: ");
-                    String titulo = sc.nextLine().trim();
-
-                    if (titulo.isEmpty()) {
-                        System.out.println("El titulo no puede estar vacio.");
-                        break;
-                    }
-
-                    Genero[] generos = Genero.values();
-
-                    for (int i = 0; i < generos.length; i++) {
-                        System.out.println((i + 1) + ". " + generos[i]);
-                    }
-
-                    System.out.print("Selecciona el genero: ");
-
-                    if (!sc.hasNextInt()) {
-                        System.out.println("Genero incorrecto.");
+                        System.out.print("Elige el género: ");
+                        int opcionGenero = sc.nextInt();
                         sc.nextLine();
-                        break;
-                    }
 
-                    int opcionGenero = sc.nextInt();
-                    sc.nextLine();
+                        if (!VideoDaw.tieneTexto(titulo)
+                                || opcionGenero < 1 || opcionGenero > generos.length) {
+                            System.out.println("Título o género incorrectos.");
+                        } else {
+                            Pelicula pelicula = new Pelicula(
+                                    titulo, generos[opcionGenero - 1], LocalDate.now());
 
-                    if (opcionGenero < 1 || opcionGenero > generos.length) {
-                        System.out.println("Genero incorrecto.");
-                        break;
-                    }
-
-                    Genero genero = generos[opcionGenero - 1];
-
-                    Pelicula p = new Pelicula(cod, titulo, genero);
-
-                    if (videoClub.registrarPelicula(p)) {
-                        System.out.println("Pelicula registrada correctamente.");
-                    } else {
-                        System.out.println("No se ha podido registrar la pelicula.");
-                    }
-
-                    break;
-                }
-
-                // Crear y registrar cliente
-                case 3: {
-
-                    System.out.print("Introduce el DNI: ");
-                    String dni = sc.nextLine().trim().toUpperCase();
-
-                    if (!Cliente.validarDni(dni)) {
-                        System.out.println("DNI incorrecto.");
-                        break;
-                    }
-
-                    System.out.print("Introduce el nombre: ");
-                    String nombre = sc.nextLine().trim();
-
-                    if (nombre.isEmpty()) {
-                        System.out.println("El nombre no puede estar vacio.");
-                        break;
-                    }
-
-                    System.out.print("Introduce el numero de socio: ");
-                    String numSocio = sc.nextLine().trim().toUpperCase();
-
-                    if (numSocio.isEmpty()) {
-                        System.out.println("El numero de socio no puede estar vacio.");
-                        break;
-                    }
-
-                    System.out.print("Introduce la direccion: ");
-                    String direccion = sc.nextLine().trim();
-
-                    if (direccion.isEmpty()) {
-                        System.out.println("La direccion no puede estar vacio.");
-                        break;
-                    }
-
-                    System.out.print("Introduce la fecha de nacimiento (AAAA-MM-DD): ");
-                    LocalDate fechaNacimiento;
-
-                    try {
-                        fechaNacimiento = LocalDate.parse(sc.nextLine().trim());
-                    } catch (Exception e) {
-                        System.out.println("Fecha incorrecta.");
-                        break;
-                    }
-
-                    if (!Cliente.esMayorDeEdad(fechaNacimiento)) {
-                        System.out.println("El cliente debe ser mayor de edad.");
-                        break;
-                    }
-
-                    Cliente c = new Cliente(dni, nombre, numSocio,
-                            direccion, fechaNacimiento);
-
-                    if (videoClub.registrarCliente(c)) {
-                        System.out.println("Cliente registrado correctamente.");
-                    } else {
-                        System.out.println("No se ha podido registrar el cliente.");
-                    }
-
-                    break;
-                }
-
-                // Alquilar pelicula
-                case 4: {
-
-                    videoClub.mostrarPeliculasRegistradas();
-
-                    System.out.print("Introduce el codigo de la pelicula: ");
-                    String cod = sc.nextLine().trim().toUpperCase();
-
-                    if (cod.isEmpty()) {
-                        System.out.println("El codigo no puede estar vacio.");
-                        break;
-                    }
-
-                    Pelicula p = null;
-
-                    for (int i = 0; i < videoClub.getPeliculasRegistradas().length; i++) {
-                        if (videoClub.getPeliculasRegistradas()[i] != null &&
-                                videoClub.getPeliculasRegistradas()[i].getCod().equals(cod)) {
-
-                            p = videoClub.getPeliculasRegistradas()[i];
+                            if (videoclub.registrarPelicula(pelicula)) {
+                                System.out.println("Película registrada: " + pelicula.getCodigo());
+                            } else {
+                                System.out.println("No se ha podido registrar la película.");
+                            }
                         }
-                    }
-
-                    videoClub.mostrarClientesRegistrados();
-
-                    System.out.print("Introduce el DNI del cliente: ");
-                    String dni = sc.nextLine().trim().toUpperCase();
-
-                    Cliente c = null;
-
-                    for (int i = 0; i < videoClub.getClientesRegistrados().length; i++) {
-                        if (videoClub.getClientesRegistrados()[i] != null &&
-                                videoClub.getClientesRegistrados()[i].getDni().equals(dni)) {
-
-                            c = videoClub.getClientesRegistrados()[i];
-                        }
-                    }
-
-                    if (videoClub.alquilarPelicula(p, c)) {
-                        System.out.println("Pelicula alquilada correctamente.");
-                    } else {
-                        System.out.println("No se ha podido alquilar la pelicula.");
-                    }
-
-                    break;
-                }
-
-                // Devolver pelicula
-                case 5: {
-
-                    System.out.print("Introduce el codigo de la pelicula: ");
-                    String cod = sc.nextLine().trim().toUpperCase();
-
-                    if (cod.isEmpty()) {
-                        System.out.println("El codigo no puede estar vacio.");
                         break;
-                    }
 
-                    Pelicula p = null;
+                    case 3:
+                        System.out.print("Nombre: ");
+                        String nombre = sc.nextLine();
+                        System.out.print("DNI: ");
+                        String dni = sc.nextLine();
+                        System.out.print("Dirección: ");
+                        String direccionCliente = sc.nextLine();
 
-                    for (int i = 0; i < videoClub.getPeliculasRegistradas().length; i++) {
-                        if (videoClub.getPeliculasRegistradas()[i] != null &&
-                                videoClub.getPeliculasRegistradas()[i].getCod().equals(cod)) {
+                        System.out.print("Año de nacimiento: ");
+                        int año = sc.nextInt();
+                        System.out.print("Mes de nacimiento: ");
+                        int mes = sc.nextInt();
+                        System.out.print("Día de nacimiento: ");
+                        int dia = sc.nextInt();
+                        sc.nextLine();
 
-                            p = videoClub.getPeliculasRegistradas()[i];
+                        if (!Cliente.validarDni(dni)) {
+                            System.out.println("DNI incorrecto.");
+                        } else if (!VideoDaw.tieneTexto(nombre)
+                                || !VideoDaw.tieneTexto(direccionCliente)) {
+                            System.out.println("El nombre y la dirección son obligatorios.");
+                        } else if (!validarFecha(año, mes, dia)) {
+                            System.out.println("Fecha de nacimiento incorrecta.");
+                        } else {
+                            LocalDate nacimiento = LocalDate.of(año, mes, dia);
+
+                            if (!Cliente.esMayorDeEdad(nacimiento)) {
+                                System.out.println("El cliente debe ser mayor de edad.");
+                            } else if (videoclub.buscarCliente(dni) != null) {
+                                System.out.println("El cliente ya está registrado.");
+                            } else {
+                                Cliente cliente = new Cliente(
+                                        nombre, dni, direccionCliente, nacimiento);
+
+                                if (videoclub.registrarCliente(cliente)) {
+                                    System.out.println("Cliente registrado: " + cliente.getNumSocio());
+                                } else {
+                                    System.out.println("No se ha podido registrar al cliente.");
+                                }
+                            }
                         }
-                    }
-
-                    System.out.print("Introduce el DNI del cliente: ");
-                    String dni = sc.nextLine().trim().toUpperCase();
-
-                    Cliente c = null;
-
-                    for (int i = 0; i < videoClub.getClientesRegistrados().length; i++) {
-                        if (videoClub.getClientesRegistrados()[i] != null &&
-                                videoClub.getClientesRegistrados()[i].getDni().equals(dni)) {
-
-                            c = videoClub.getClientesRegistrados()[i];
-                        }
-                    }
-
-                    if (videoClub.devolverPelicula(p, c)) {
-                        System.out.println("Pelicula devuelta correctamente.");
-                        System.out.println("Historial de peliculas alquiladas:");
-                        c.mostrarPeliculasAlquiladas();
-                    } else {
-                        System.out.println("No se ha podido devolver la pelicula.");
-                    }
-
-                    break;
-                }
-
-                // Dar de baja cliente
-                case 6: {
-
-                    videoClub.mostrarClientesRegistrados();
-
-                    System.out.print("Introduce el DNI del cliente: ");
-                    String dni = sc.nextLine().trim().toUpperCase();
-
-                    Cliente c = null;
-
-                    for (int i = 0; i < videoClub.getClientesRegistrados().length; i++) {
-                        if (videoClub.getClientesRegistrados()[i] != null &&
-                                videoClub.getClientesRegistrados()[i].getDni().equals(dni)) {
-
-                            c = videoClub.getClientesRegistrados()[i];
-                        }
-                    }
-
-                    if (videoClub.darBajaCliente(c)) {
-                        System.out.println("Cliente dado de baja correctamente.");
-                    } else {
-                        System.out.println("No se ha podido dar de baja al cliente.");
-                    }
-
-                    break;
-                }
-
-                // Dar de baja pelicula
-                case 7: {
-
-                    videoClub.mostrarPeliculasRegistradas();
-
-                    System.out.print("Introduce el codigo de la pelicula: ");
-                    String cod = sc.nextLine().trim().toUpperCase();
-
-                    if (cod.isEmpty()) {
-                        System.out.println("El codigo no puede estar vacio.");
                         break;
-                    }
 
-                    Pelicula p = null;
+                    case 4:
+                        System.out.println(videoclub.mostrarPeliculasRegistradas());
+                        System.out.print("Código de película: ");
+                        String codigoAlquiler = sc.nextLine();
 
-                    for (int i = 0; i < videoClub.getPeliculasRegistradas().length; i++) {
-                        if (videoClub.getPeliculasRegistradas()[i] != null &&
-                                videoClub.getPeliculasRegistradas()[i].getCod().equals(cod)) {
+                        System.out.println(videoclub.mostrarClientesRegistrados());
+                        System.out.print("DNI del cliente: ");
+                        String dniAlquiler = sc.nextLine();
 
-                            p = videoClub.getPeliculasRegistradas()[i];
+                        Pelicula peliculaAlquiler = videoclub.buscarPelicula(codigoAlquiler);
+                        Cliente clienteAlquiler = videoclub.buscarCliente(dniAlquiler);
+
+                        if (videoclub.alquilarPelicula(peliculaAlquiler, clienteAlquiler)) {
+                            System.out.println("Película alquilada.");
+                        } else {
+                            System.out.println("No se ha podido alquilar la película.");
                         }
-                    }
+                        break;
 
-                    if (p != null && p.getFechaBaja() == null &&
-                            !p.isAlquilada()) {
+                    case 5:
+                        System.out.print("Código de película: ");
+                        String codigoDevolucion = sc.nextLine();
+                        System.out.print("DNI del cliente: ");
+                        String dniDevolucion = sc.nextLine();
 
-                        p.setFechaBaja(LocalDate.now());
-                        System.out.println("Pelicula dada de baja correctamente.");
+                        Pelicula peliculaDevuelta = videoclub.buscarPelicula(codigoDevolucion);
+                        Cliente clienteDevolucion = videoclub.buscarCliente(dniDevolucion);
 
-                    } else {
-                        System.out.println("No se ha podido dar de baja la pelicula.");
-                    }
+                        if (videoclub.devolverPelicula(peliculaDevuelta, clienteDevolucion)) {
+                            System.out.println("Película devuelta.");
+                            System.out.println("Últimas películas alquiladas:");
+                            System.out.print(clienteDevolucion.mostrarPeliculasAlquiladas());
+                        } else {
+                            System.out.println("No se ha podido devolver la película.");
+                        }
+                        break;
 
-                    break;
+                    case 6:
+                        System.out.println(videoclub.mostrarClientesRegistrados());
+                        System.out.print("DNI del cliente: ");
+                        String dniBaja = sc.nextLine();
+                        Cliente clienteBaja = videoclub.buscarCliente(dniBaja);
+
+                        if (videoclub.darBajaCliente(clienteBaja)) {
+                            System.out.println("Cliente dado de baja.");
+                        } else {
+                            System.out.println("No se ha podido dar de baja al cliente.");
+                        }
+                        break;
+
+                    case 7:
+                        System.out.println(videoclub.mostrarPeliculasRegistradas());
+                        System.out.print("Código de película: ");
+                        String codigoBaja = sc.nextLine();
+                        Pelicula peliculaBaja = videoclub.buscarPelicula(codigoBaja);
+
+                        if (videoclub.darBajaPelicula(peliculaBaja)) {
+                            System.out.println("Película dada de baja.");
+                        } else {
+                            System.out.println("No se ha podido dar de baja la película.");
+                        }
+                        break;
+
+                    case 8:
+                        System.out.println("Adiós.");
+                        break;
+
+                    default:
+                        System.out.println("Opción incorrecta.");
+                        break;
                 }
-
-                // Salir
-                case 8:
-                    System.out.println("Saliendo del programa, Adios.");
-                    break;
-
-                default:
-                    System.out.println("Opcion incorrecta");
-                    break;
             }
-
         } while (opcion != 8);
 
         sc.close();
+    }
+
+    private static VideoDaw buscarVideoclub(VideoDaw[] videoclubes, int cantidad, String cif) {
+        for (int i = 0; i < cantidad; i++) {
+            if (videoclubes[i].getCif().equalsIgnoreCase(cif)) {
+                return videoclubes[i];
+            }
+        }
+        return null;
+    }
+
+    // Comprobar la fecha antes de usar LocalDate.of()
+    private static boolean validarFecha(int año, int mes, int dia) {
+        if (año < 1 || año > 9999 || mes < 1 || mes > 12 || dia < 1) {
+            return false;
+        }
+
+        int[] diasPorMes = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+
+        if (año % 400 == 0 || (año % 4 == 0 && año % 100 != 0)) {
+            diasPorMes[1] = 29;
+        }
+
+        return dia <= diasPorMes[mes - 1];
     }
 }
