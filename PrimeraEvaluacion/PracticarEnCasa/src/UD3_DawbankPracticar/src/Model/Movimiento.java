@@ -1,3 +1,5 @@
+package Model;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -15,7 +17,7 @@ public class Movimiento {
 
 
     // Constructor
-    public Movimiento( Tipo tipo, double cantidad) {
+    public Movimiento(Tipo tipo, double cantidad) {
         this.id = contadorMovimiento;
         this.fecha = LocalDateTime.now();
         this.tipo = tipo;
@@ -25,7 +27,7 @@ public class Movimiento {
     public void mostrarInfoMovimiento() {
         IO.println("ID " + id);
         IO.println("Fecha " + dtf);
-        IO.println("Tipo " + tipo);
+        IO.println("Model.Tipo " + tipo);
         IO.println("Cantidad " + cantidad);
     }
 }

@@ -1,3 +1,6 @@
+import Model.Movimiento;
+import Model.Tipo;
+
 public class CuentaBancaria {
     //Atributos
     private final String iban;
